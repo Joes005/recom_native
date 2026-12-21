@@ -1,0 +1,175 @@
+import { useEffect, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+import { CheckCircle2, MapPin, ShieldCheck, AlertCircle, ShoppingCart, Heart } from "lucide-react";
+import { catalogService } from "../services/catalogService";
+import { shoppingService } from "../services/shoppingService";
+import { useCart } from "../context/CartContext";
+import { useAuth } from "../context/AuthContext";
+import { ConditionGradeBadge } from "../components/ConditionGradeBadge";
+
+export function ProductDetailPage() {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const { user } = useAuth();
+  const { addToCart } = useCart();
+  const [product, setProduct] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [activeImage, setActiveImage] = useState(0);
+  const [actionMsg, setActionMsg] = useState("");
+
+  useEffect(() => {
+    setLoading(true);
+    catalogService
+      .getProduct(id)
+      .then(setProduct)
+      .catch(() => setProduct(null))
+      .finally(() => setLoading(false));
+  }, [id]);
+
+  if (loading) {
+    return (
+      <div className="max-w-7xl mx-auto px-4 py-10">
+        <div className="h-96 bg-white rounded-2xl border border-slate-200 animate-pulse" />
+      </div>
+    );
+  }
+
+  if (!product) {
+    return (
+      <div className="max-w-3xl mx-auto px-4 py-16 text-center space-y-2">
+        <AlertCircle className="h-10 w-10 text-slate-400 mx-auto" />
+        <h1 className="text-xl font-bold text-slate-900">Product not found</h1>
+        <p className="text-sm text-slate-600">This listing may have been sold or removed.</p>
+      </div>
+    );
+  }
+
+  const images = product.images || [];
+  const currentImg = images[activeImage]?.image_key || product.primary_image;
+
+  return (
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="grid lg:grid-cols-2 gap-8">
+        <div className="space-y-3">
+          <div className="aspect-[4/3] bg-white rounded-2xl border border-slate-200 overflow-hidden flex items-center justify-center">
+            {currentImg ? (
+              <img src={currentImg} alt={product.title} className="w-full h-full object-cover" />
+            ) : (
+              <span className="text-sm text-slate-400">No product image uploaded</span>
+            )}
+          </div>
+          {images.length > 1 && (
+            <div className="flex gap-2 overflow-x-auto">
+              {images.map((img, idx) => (
+                <button
+                  key={img.id}
+                  type="button"
+                  onClick={() => setActiveImage(idx)}
+                  className={`h-16 w-20 rounded-lg border overflow-hidden shrink-0 ${
+                    idx === activeImage ? "border-primary ring-2 ring-primary/20" : "border-slate-200"
+                  }`}
+                >
+                  <img src={img.image_key} alt={img.alt_text} className="w-full h-full object-cover" />
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div className="space-y-6">
+          <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="text-xs font-medium text-primary bg-teal-50 px-2.5 py-0.5 rounded-full">
+                {product.category_name}
+              </span>
+              <ConditionGradeBadge grade={product.condition_grade} />
+              {product.is_inspected ? (
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-700 text-white">
+                  <CheckCircle2 className="h-3.5 w-3.5" />
+                  ReCommerce Inspected
+                </span>
+              ) : (
+                <span className="text-xs text-slate-500">Not physically inspected</span>
+              )}
+            </div>
+
+            <h1 className="text-2xl font-bold text-slate-900">{product.title}</h1>
+
+            <div className="flex items-baseline gap-3">
+              <span className="text-3xl font-bold text-slate-900 tabular-nums">
+                ₹{Number(product.selling_price).toLocaleString("en-IN")}
+              </span>
+              {product.original_price && (
+                <span className="text-sm text-slate-400 line-through tabular-nums">
+                  ₹{Number(product.original_price).toLocaleString("en-IN")}
+                </span>
+              )}
+              {product.is_negotiable && (
+                <span className="text-xs font-medium px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200">
+                  Negotiable
+                </span>
+              )}
+            </div>
+
+            <div className="pt-3 border-t border-slate-100 flex flex-wrap gap-4 text-xs text-slate-600">
+              <span className="inline-flex items-center gap-1">
+                <MapPin className="h-4 w-4 text-slate-400" />
+                {product.location_city}, {product.location_state} ({product.postal_code})
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <ShieldCheck className="h-4 w-4 text-sky-600" />
+                Seller: <strong>{product.seller_name}</strong> ({product.seller_verified ? "Verified Seller" : "Unverified"})
+              </span>
+            </div>
+
+            <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-line">{product.description}</p>
+
+            <div className="pt-3 flex flex-wrap gap-3">
+              <button
+                type="button"
+                onClick={async () => {
+                  if (!user) return navigate("/login");
+                  await addToCart(product.id, 1);
+                  setActionMsg("Added to cart");
+                }}
+                className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-primary hover:bg-primary-hover text-white font-semibold text-sm"
+              >
+                <ShoppingCart className="h-4 w-4" />
+                Add to Cart
+              </button>
+              <button
+                type="button"
+                onClick={async () => {
+                  if (!user) return navigate("/login");
+                  await shoppingService.addToWishlist(product.id);
+                  setActionMsg("Saved to wishlist");
+                }}
+                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold text-sm"
+              >
+                <Heart className="h-4 w-4" />
+                Wishlist
+              </button>
+            </div>
+            {actionMsg && <p className="text-xs font-medium text-emerald-700">{actionMsg}</p>}
+          </div>
+
+          {product.attributes?.length > 0 && (
+            <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-3">
+              <h2 className="text-sm font-bold text-slate-900 uppercase tracking-wider">Specifications</h2>
+              <dl className="grid grid-cols-2 gap-3 text-sm">
+                {product.attributes.map((attr) => (
+                  <div key={attr.attribute} className="border-b border-slate-100 pb-2">
+                    <dt className="text-xs text-slate-500">{attr.attribute_name}</dt>
+                    <dd className="font-medium text-slate-900">
+                      {attr.value_text || attr.value_number || String(attr.value_boolean)} {attr.unit}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
