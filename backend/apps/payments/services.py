@@ -5,7 +5,7 @@ from decimal import Decimal, ROUND_HALF_UP
 from django.conf import settings
 from django.db import transaction
 from django.utils import timezone
-from rest_framework.exceptions import PermissionDenied, ValidationError
+from rest_framework.exceptions import ValidationError
 from apps.catalog.models import Product
 from apps.inventory.models import Inventory, InventoryMovement
 from apps.orders.models import Order, OrderStatusHistory

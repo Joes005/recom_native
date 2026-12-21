@@ -4,7 +4,7 @@ from rest_framework.exceptions import NotFound, PermissionDenied
 from rest_framework.views import APIView
 from core.permissions import HasAnyRole
 from core.responses import success_response
-from .models import BusinessAccount, BusinessMember, SellerDocument, SellerProfile, SellerStore, SellerSubscription
+from .models import BusinessMember, SellerDocument, SellerProfile, SellerStore, SellerSubscription
 from .serializers import (
     BusinessAccountSerializer,
     BusinessMemberInviteSerializer,

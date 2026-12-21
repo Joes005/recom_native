@@ -1,6 +1,5 @@
 import { Link, NavLink, Outlet } from "react-router-dom";
 import {
-  Shield,
   LayoutDashboard,
   ClipboardCheck,
   ShieldAlert,
@@ -10,6 +9,7 @@ import {
   ArrowLeft,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
+import { BrandLogo } from "../components/BrandLogo";
 
 export function OpsAdminLayout() {
   const { user } = useAuth();
@@ -17,18 +17,17 @@ export function OpsAdminLayout() {
 
   const navLinkClass = ({ isActive }) =>
     `flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
-      isActive ? "bg-teal-50 text-primary" : "text-slate-700 hover:bg-slate-100"
+      isActive ? "bg-indigo-50 text-primary" : "text-slate-700 hover:bg-slate-100"
     }`;
 
   return (
     <div className="min-h-screen flex flex-col bg-slate-50">
-      <header className="h-16 bg-slate-900 text-white px-4 sm:px-6 flex items-center justify-between">
+      <header className="h-16 bg-secondary text-white px-4 sm:px-6 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <Link to="/ops" className="flex items-center gap-2 font-bold">
-            <Shield className="h-5 w-5 text-teal-400" />
-            <span>ReCommerce Ops &amp; Governance</span>
+          <Link to="/ops">
+            <BrandLogo dark subtitle="Ops & Governance" size="sm" />
           </Link>
-          <span className="text-xs px-2 py-0.5 rounded-full bg-slate-800 text-teal-300 border border-slate-700">
+          <span className="text-xs px-2 py-0.5 rounded-full bg-slate-800 text-indigo-300 border border-slate-700">
             {roles.join(", ") || "STAFF"}
           </span>
         </div>

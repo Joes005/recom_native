@@ -4,8 +4,8 @@ from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.views import APIView
 from core.permissions import HasAnyRole
 from core.responses import success_response
-from apps.orders.models import Order, OrderItem
-from .models import Dispute, DisputeMessage, FraudReport, Review
+from apps.orders.models import Order
+from .models import Dispute, DisputeMessage, Review
 from .serializers import (
     DisputeMessageSerializer,
     DisputeSerializer,

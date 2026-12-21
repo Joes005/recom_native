@@ -83,10 +83,10 @@ export function ResaleEstimatorWidget() {
         </div>
       </div>
 
-      <div className="p-3.5 rounded-xl bg-slate-900 text-white flex items-center justify-between">
+      <div className="p-3.5 rounded-xl bg-slate-950 text-white flex items-center justify-between">
         <div>
           <div className="text-[11px] text-slate-400">Estimated Value</div>
-          <div className="text-lg font-bold tabular-nums text-teal-300">
+          <div className="text-lg font-bold tabular-nums text-emerald-400">
             ₹{estMin.toLocaleString("en-IN")} – ₹{estMax.toLocaleString("en-IN")}
           </div>
         </div>

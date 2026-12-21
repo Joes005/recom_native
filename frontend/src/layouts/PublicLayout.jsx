@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, Outlet, useNavigate } from "react-router-dom";
 import {
-  ShieldCheck,
   ShoppingCart,
   User,
   LogOut,
@@ -13,6 +12,7 @@ import {
   Bell,
   Shield,
 } from "lucide-react";
+import { BrandLogo } from "../components/BrandLogo";
 import { useAuth } from "../context/AuthContext";
 import { useCart } from "../context/CartContext";
 import { catalogService } from "../services/catalogService";
@@ -61,24 +61,16 @@ export function PublicLayout() {
   return (
     <div className="min-h-screen flex flex-col bg-slate-100">
       {/* Amazon / Flipkart Style Primary Header */}
-      <header className="sticky top-0 z-40 bg-slate-900 text-white shadow-md">
+      <header className="sticky top-0 z-40 bg-secondary text-white shadow-md">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center gap-3 sm:gap-5">
           {/* Brand Logo */}
-          <Link to="/" className="flex items-center gap-2 shrink-0">
-            <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-white shadow">
-              <ShieldCheck className="h-5 w-5" />
-            </span>
-            <div className="leading-tight">
-              <div className="font-bold text-lg tracking-tight text-white">ReCommerce</div>
-              <div className="text-[10px] text-teal-300 font-medium hidden sm:block">
-                Verified Pre-Owned
-              </div>
-            </div>
+          <Link to="/" className="shrink-0">
+            <BrandLogo dark subtitle="Verified Pre-Owned" />
           </Link>
 
           {/* Delivery Location Pill */}
           <div className="hidden lg:flex items-center gap-1.5 text-xs text-slate-300 shrink-0 px-2 py-1 rounded hover:bg-slate-800">
-            <MapPin className="h-4 w-4 text-teal-400" />
+            <MapPin className="h-4 w-4 text-emerald-400" />
             <div className="leading-tight">
               <div className="text-[10px] text-slate-400">Delivering to</div>
               <div className="font-semibold text-white">Tamil Nadu</div>
@@ -205,14 +197,14 @@ export function PublicLayout() {
         </div>
 
         {/* Secondary Category Bar (Flipkart / Amazon Sub-nav) */}
-        <div className="bg-slate-800 border-t border-slate-700/80">
+        <div className="bg-slate-900 border-t border-slate-800">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-10 flex items-center gap-5 overflow-x-auto text-xs font-medium text-slate-200 whitespace-nowrap">
-            <Link to="/marketplace" className="hover:text-teal-300 font-semibold text-white">
+            <Link to="/marketplace" className="hover:text-indigo-300 font-semibold text-white">
               All Products
             </Link>
             <Link
               to="/marketplace?is_inspected=true"
-              className="inline-flex items-center gap-1 text-teal-300 hover:text-teal-200 font-semibold"
+              className="inline-flex items-center gap-1 text-emerald-400 hover:text-emerald-300 font-semibold"
             >
               <Sparkles className="h-3.5 w-3.5" />
               ReCommerce Inspected

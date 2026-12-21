@@ -64,9 +64,9 @@ export function HomePage() {
               <Link
                 key={cat.id}
                 to={`/marketplace?category=${cat.slug}`}
-                className="flex flex-col items-center gap-1.5 px-3 py-2 rounded-lg hover:bg-slate-50 transition-colors min-w-[96px] text-center"
+                className="flex flex-col items-center gap-1.5 px-3 py-2 rounded-lg hover:bg-indigo-50/60 transition-colors min-w-[96px] text-center"
               >
-                <div className="h-10 w-10 rounded-full bg-teal-50 text-primary flex items-center justify-center border border-teal-100">
+                <div className="h-10 w-10 rounded-full bg-indigo-50 text-primary flex items-center justify-center border border-indigo-100">
                   <Tag className="h-4 w-4" />
                 </div>
                 <span className="text-xs font-semibold text-slate-700 line-clamp-1">{cat.name}</span>
@@ -78,10 +78,10 @@ export function HomePage() {
 
       {/* Hero Split: Banner + Cashify-style Instant Resale Estimator */}
       <section className="grid lg:grid-cols-12 gap-5 items-stretch">
-        <div className="lg:col-span-7 rounded-2xl bg-gradient-to-br from-slate-900 via-slate-800 to-teal-900 text-white p-8 sm:p-10 flex flex-col justify-between shadow-md">
+        <div className="lg:col-span-7 rounded-2xl bg-gradient-to-br from-slate-950 via-indigo-950 to-indigo-800 text-white p-8 sm:p-10 flex flex-col justify-between shadow-lg">
           <div className="space-y-4 max-w-xl">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-500/20 text-teal-300 border border-teal-400/30 text-xs font-semibold">
-              <Sparkles className="h-3.5 w-3.5" />
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-500/25 text-indigo-200 border border-indigo-400/30 text-xs font-semibold">
+              <Sparkles className="h-3.5 w-3.5 text-amber-400" />
               ReCommerce Assured · Tamil Nadu Launch
             </span>
             <h1 className="text-3xl sm:text-4xl font-bold tracking-tight leading-tight">
@@ -106,7 +106,7 @@ export function HomePage() {
             >
               Open Seller Store
             </Link>
-            <span className="inline-flex items-center gap-1.5 text-xs text-teal-300 font-medium ml-auto">
+            <span className="inline-flex items-center gap-1.5 text-xs text-emerald-300 font-medium ml-auto">
               <Leaf className="h-4 w-4" />
               Circular Economy · Zero E-Waste
             </span>
@@ -121,7 +121,7 @@ export function HomePage() {
       {/* Easy-to-Understand 3-Step Visual Explainer */}
       <section className="grid md:grid-cols-3 gap-4">
         <div className="bg-white rounded-2xl border border-slate-200 p-5 flex items-start gap-4 shadow-sm">
-          <div className="h-10 w-10 rounded-xl bg-teal-50 text-primary font-bold flex items-center justify-center shrink-0">
+          <div className="h-10 w-10 rounded-xl bg-indigo-50 text-primary font-bold flex items-center justify-center shrink-0">
             1
           </div>
           <div>
