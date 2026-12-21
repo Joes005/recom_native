@@ -10,6 +10,7 @@ class ProductFilter(django_filters.FilterSet):
     city = django_filters.CharFilter(field_name="location_city", lookup_expr="icontains")
     is_inspected = django_filters.BooleanFilter(field_name="is_inspected")
     seller_type = django_filters.CharFilter(field_name="seller__seller_type")
+    seller_slug = django_filters.CharFilter(field_name="seller__store__slug")
 
     class Meta:
         model = Product

@@ -11,6 +11,7 @@ import {
   Leaf,
   Wallet,
 } from "lucide-react";
+import api from "../services/api";
 import { catalogService } from "../services/catalogService";
 import { ProductCard } from "../components/ProductCard";
 import { ConditionGradeBadge } from "../components/ConditionGradeBadge";
@@ -29,11 +30,13 @@ const TRENDING_CHIPS = [
 export function HomePage() {
   const [categories, setCategories] = useState([]);
   const [featuredProducts, setFeaturedProducts] = useState([]);
+  const [banners, setBanners] = useState([]);
   const [recentlyViewed, setRecentlyViewed] = useState([]);
 
   useEffect(() => {
     setRecentlyViewed(getRecentlyViewed());
     catalogService.getCategories().then(setCategories).catch(() => setCategories([]));
+    api.get("/admin/public-banners/").then((r) => setBanners(Array.isArray(r.data) ? r.data : [])).catch(() => setBanners([]));
     catalogService
       .getProducts({ ordering: "-created_at" })
       .then((res) => setFeaturedProducts((res.data || []).slice(0, 8)))
@@ -197,6 +200,24 @@ export function HomePage() {
           ))}
         </div>
       </section>
+
+      {/* Server-Driven Promotional Banners (Flipkart SDUI) */}
+      {banners.length > 0 && (
+        <section className="grid md:grid-cols-2 gap-4">
+          {banners.map((b) => (
+            <Link
+              key={b.id}
+              to={b.target_url || "/marketplace"}
+              className="rounded-xl overflow-hidden border border-slate-200 bg-white shadow-sm hover:shadow-md transition-shadow block"
+            >
+              <div className="p-4 flex items-center justify-between bg-gradient-to-r from-indigo-600 to-indigo-800 text-white">
+                <span className="font-bold text-sm">{b.title}</span>
+                <span className="text-xs font-semibold text-amber-300">Explore →</span>
+              </div>
+            </Link>
+          ))}
+        </section>
+      )}
 
       {/* Shopsy-style Budget Slabs */}
       <section className="grid grid-cols-2 lg:grid-cols-4 gap-3">

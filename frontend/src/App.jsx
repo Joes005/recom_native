@@ -33,6 +33,7 @@ const InspectorPortalPage = lazy(() => import("./pages/InspectorPortalPage").the
 const OpsLogisticsPage = lazy(() => import("./pages/OpsLogisticsPage").then((m) => ({ default: m.OpsLogisticsPage })));
 const OpsFinancePage = lazy(() => import("./pages/OpsFinancePage").then((m) => ({ default: m.OpsFinancePage })));
 const OpsSupportPage = lazy(() => import("./pages/OpsSupportPage").then((m) => ({ default: m.OpsSupportPage })));
+const PublicSellerStorePage = lazy(() => import("./pages/PublicSellerStorePage").then((m) => ({ default: m.PublicSellerStorePage })));
 const NotFoundPage = lazy(() => import("./pages/NotFoundPage").then((m) => ({ default: m.NotFoundPage })));
 
 function PageLoader() {
@@ -55,6 +56,7 @@ export default function App() {
                   <Route path="/" element={<HomePage />} />
                   <Route path="/marketplace" element={<MarketplacePage />} />
                   <Route path="/products/:id" element={<ProductDetailPage />} />
+                  <Route path="/stores/:slug" element={<PublicSellerStorePage />} />
                   <Route path="/compare" element={<ComparePage />} />
                   <Route path="/login" element={<LoginPage />} />
                   <Route path="/register" element={<RegisterPage />} />

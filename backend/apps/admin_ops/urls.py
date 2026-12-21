@@ -6,6 +6,7 @@ from apps.admin_ops.views import (
     BannerViewSet,
     PlatformSettingViewSet,
     PromotionalCampaignViewSet,
+    PublicBannerListView,
 )
 
 router = DefaultRouter()
@@ -16,5 +17,6 @@ router.register("banners", BannerViewSet, basename="admin-banner")
 urlpatterns = [
     path("dashboard/", AdminDashboardKPIView.as_view(), name="admin-dashboard"),
     path("audit-logs/", AdminAuditLogListView.as_view(), name="admin-audit-logs"),
+    path("public-banners/", PublicBannerListView.as_view(), name="public-banners"),
     path("", include(router.urls)),
 ]

@@ -1,12 +1,14 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Plus, Send, Package } from "lucide-react";
+import { Plus, Send, Package, ClipboardCheck } from "lucide-react";
+import api from "../services/api";
 import { catalogService } from "../services/catalogService";
 import { ConditionGradeBadge } from "../components/ConditionGradeBadge";
 
 export function SellerProductsPage() {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [statusMsg, setStatusMsg] = useState("");
 
   const loadProducts = () => {
     setLoading(true);
@@ -23,7 +25,13 @@ export function SellerProductsPage() {
 
   const handleSubmitModeration = async (id) => {
     await catalogService.submitForModeration(id);
+    setStatusMsg("Product submitted for moderation approval.");
     loadProducts();
+  };
+
+  const handleRequestInspection = async (id) => {
+    await api.post("/inspections/requests/", { product: id });
+    setStatusMsg("Inspection requested! Operations will assign an inspector.");
   };
 
   return (
@@ -41,6 +49,12 @@ export function SellerProductsPage() {
           Add Product
         </Link>
       </div>
+
+      {statusMsg && (
+        <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs font-medium text-emerald-800">
+          {statusMsg}
+        </div>
+      )}
 
       {loading ? (
         <div className="h-40 bg-white rounded-xl border border-slate-200 animate-pulse" />
@@ -67,16 +81,28 @@ export function SellerProductsPage() {
                 </div>
               </div>
 
-              {p.status === "DRAFT" && (
-                <button
-                  type="button"
-                  onClick={() => handleSubmitModeration(p.id)}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-primary text-primary hover:bg-teal-50 text-xs font-semibold"
-                >
-                  <Send className="h-3.5 w-3.5" />
-                  Submit for Approval
-                </button>
-              )}
+              <div className="flex flex-wrap gap-2">
+                {p.status === "DRAFT" && (
+                  <button
+                    type="button"
+                    onClick={() => handleSubmitModeration(p.id)}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-primary text-primary hover:bg-indigo-50 text-xs font-semibold"
+                  >
+                    <Send className="h-3.5 w-3.5" />
+                    Submit for Approval
+                  </button>
+                )}
+                {!p.is_inspected && (
+                  <button
+                    type="button"
+                    onClick={() => handleRequestInspection(p.id)}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-emerald-600 text-emerald-700 hover:bg-emerald-50 text-xs font-semibold"
+                  >
+                    <ClipboardCheck className="h-3.5 w-3.5" />
+                    Request Inspection
+                  </button>
+                )}
+              </div>
             </div>
           ))}
         </div>

@@ -1,7 +1,7 @@
 from decimal import Decimal
 from django.contrib.auth import get_user_model
 from django.db.models import Sum
-from rest_framework import generics, viewsets
+from rest_framework import generics, permissions, viewsets
 from rest_framework.views import APIView
 from core.permissions import HasAnyRole
 from core.responses import success_response
@@ -84,3 +84,10 @@ class BannerViewSet(viewsets.ModelViewSet):
     serializer_class = BannerSerializer
     permission_classes = [HasAnyRole]
     required_roles = ("ADMIN", "SUPER_ADMIN")
+
+
+class PublicBannerListView(generics.ListAPIView):
+    queryset = Banner.objects.filter(is_active=True).order_by("sort_order")
+    serializer_class = BannerSerializer
+    permission_classes = [permissions.AllowAny]
+    pagination_class = None
