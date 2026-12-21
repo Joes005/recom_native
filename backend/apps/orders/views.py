@@ -86,3 +86,21 @@ class OrderViewSet(viewsets.ReadOnlyModelViewSet):
             notes=request.data.get("notes", ""),
         )
         return success_response(data=OrderSerializer(updated).data)
+
+    @action(detail=True, methods=["get"], url_path="invoice")
+    def invoice(self, request, pk=None):
+        order = self.get_object()
+        inv = getattr(order, "invoice", None)
+        return success_response(
+            data={
+                "order_number": order.order_number,
+                "invoice_number": inv.invoice_number if inv else f"INV-{order.order_number}",
+                "issued_at": inv.issued_at if inv else order.created_at,
+                "subtotal_amount": str(order.subtotal_amount),
+                "discount_amount": str(order.discount_amount),
+                "total_amount": str(order.total_amount),
+                "currency": order.currency,
+                "items": OrderSerializer(order).data["items"],
+                "addresses": OrderSerializer(order).data["addresses"],
+            }
+        )
