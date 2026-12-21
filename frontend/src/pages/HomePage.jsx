@@ -15,6 +15,7 @@ import { catalogService } from "../services/catalogService";
 import { ProductCard } from "../components/ProductCard";
 import { ConditionGradeBadge } from "../components/ConditionGradeBadge";
 import { ResaleEstimatorWidget } from "../components/ResaleEstimatorWidget";
+import { getRecentlyViewed } from "../utils/recentlyViewed";
 
 const TRENDING_CHIPS = [
   { label: "ReCommerce Inspected", to: "/marketplace?is_inspected=true" },
@@ -28,8 +29,10 @@ const TRENDING_CHIPS = [
 export function HomePage() {
   const [categories, setCategories] = useState([]);
   const [featuredProducts, setFeaturedProducts] = useState([]);
+  const [recentlyViewed, setRecentlyViewed] = useState([]);
 
   useEffect(() => {
+    setRecentlyViewed(getRecentlyViewed());
     catalogService.getCategories().then(setCategories).catch(() => setCategories([]));
     catalogService
       .getProducts({ ordering: "-created_at" })
@@ -194,6 +197,37 @@ export function HomePage() {
           ))}
         </div>
       </section>
+
+      {/* Shopsy-style Budget Slabs */}
+      <section className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        {[
+          { label: "Budget Finds", sub: "Under ₹2,999", to: "/marketplace?max_price=2999", bg: "from-indigo-600 to-indigo-700" },
+          { label: "Smart Value", sub: "Under ₹9,999", to: "/marketplace?max_price=9999", bg: "from-emerald-600 to-emerald-700" },
+          { label: "Refurbished Pro", sub: "Under ₹24,999", to: "/marketplace?max_price=24999", bg: "from-amber-500 to-orange-600" },
+          { label: "Inspected Flagships", sub: "Expert Verified", to: "/marketplace?is_inspected=true", bg: "from-slate-800 to-slate-950" },
+        ].map((slab) => (
+          <Link
+            key={slab.label}
+            to={slab.to}
+            className={`rounded-xl bg-gradient-to-r ${slab.bg} text-white p-4 shadow-sm hover:opacity-95 transition-opacity`}
+          >
+            <div className="text-xs font-medium text-white/80">{slab.sub}</div>
+            <div className="text-base font-bold mt-0.5">{slab.label} →</div>
+          </Link>
+        ))}
+      </section>
+
+      {/* Recently Viewed Strip (Amazon / Flipkart Style) */}
+      {recentlyViewed.length > 0 && (
+        <section className="space-y-4">
+          <h2 className="text-lg font-bold text-slate-900">Recently Viewed by You</h2>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {recentlyViewed.slice(0, 4).map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Live Marketplace Listings */}
       <section className="space-y-4">

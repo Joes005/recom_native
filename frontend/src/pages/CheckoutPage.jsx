@@ -12,6 +12,7 @@ export function CheckoutPage() {
 
   const [addresses, setAddresses] = useState([]);
   const [selectedAddress, setSelectedAddress] = useState("");
+  const [paymentMethod, setPaymentMethod] = useState("UPI");
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
@@ -154,6 +155,36 @@ export function CheckoutPage() {
                 Save Address
               </button>
             </form>
+          </div>
+
+          {/* Step 2: Payment Method (Amazon / Flipkart / Meesho UPI Priority) */}
+          <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-3">
+            <h2 className="text-lg font-bold text-slate-900">2. Select Payment Method (Razorpay)</h2>
+            {[
+              { id: "UPI", label: "UPI (GPay, PhonePe, Paytm)", badge: "Instant & Recommended" },
+              { id: "CARD", label: "Credit / Debit Card", badge: "Visa, Mastercard, RuPay" },
+              { id: "NETBANKING", label: "NetBanking", badge: "All Major Indian Banks" },
+            ].map((pm) => (
+              <label
+                key={pm.id}
+                className={`flex items-center justify-between p-3.5 rounded-xl border cursor-pointer ${
+                  paymentMethod === pm.id ? "border-primary bg-indigo-50/40" : "border-slate-200"
+                }`}
+              >
+                <div className="flex items-center gap-2.5">
+                  <input
+                    type="radio"
+                    name="paymentMethod"
+                    checked={paymentMethod === pm.id}
+                    onChange={() => setPaymentMethod(pm.id)}
+                  />
+                  <span className="text-sm font-semibold text-slate-900">{pm.label}</span>
+                </div>
+                <span className="text-[11px] font-medium text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">
+                  {pm.badge}
+                </span>
+              </label>
+            ))}
           </div>
         </div>
 

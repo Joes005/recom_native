@@ -10,12 +10,16 @@ import {
   Lock,
   RotateCcw,
   Zap,
+  Star,
+  Truck,
 } from "lucide-react";
+import api from "../services/api";
 import { catalogService } from "../services/catalogService";
 import { shoppingService } from "../services/shoppingService";
 import { useCart } from "../context/CartContext";
 import { useAuth } from "../context/AuthContext";
 import { ConditionGradeBadge } from "../components/ConditionGradeBadge";
+import { addRecentlyViewed } from "../utils/recentlyViewed";
 
 export function ProductDetailPage() {
   const { id } = useParams();
@@ -23,19 +27,30 @@ export function ProductDetailPage() {
   const { user } = useAuth();
   const { addToCart } = useCart();
   const [product, setProduct] = useState(null);
+  const [reviews, setReviews] = useState([]);
   const [loading, setLoading] = useState(true);
   const [activeImage, setActiveImage] = useState(0);
   const [actionMsg, setActionMsg] = useState("");
   const [offerOpen, setOfferOpen] = useState(false);
   const [offerPrice, setOfferPrice] = useState("");
+  const [pincode, setPincode] = useState("600001");
+  const [deliveryMsg, setDeliveryMsg] = useState("");
 
   useEffect(() => {
     setLoading(true);
     catalogService
       .getProduct(id)
-      .then(setProduct)
+      .then((data) => {
+        setProduct(data);
+        addRecentlyViewed(data);
+      })
       .catch(() => setProduct(null))
       .finally(() => setLoading(false));
+
+    api
+      .get(`/reviews/products/${id}/`)
+      .then((res) => setReviews(res.data.data || []))
+      .catch(() => setReviews([]));
   }, [id]);
 
   if (loading) {
@@ -294,6 +309,36 @@ export function ProductDetailPage() {
               </div>
             )}
 
+            <div className="pt-3 border-t border-slate-100 space-y-2">
+              <div className="text-[11px] font-semibold text-slate-700 flex items-center gap-1.5">
+                <Truck className="h-3.5 w-3.5 text-primary" />
+                Check Delivery (Tamil Nadu PIN)
+              </div>
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (/^6\d{5}$/.test(pincode.trim())) {
+                    setDeliveryMsg(`Estimated delivery to ${pincode}: 2–3 business days.`);
+                  } else {
+                    setDeliveryMsg("Standard pan-India delivery: 4–6 business days.");
+                  }
+                }}
+                className="flex gap-1.5"
+              >
+                <input
+                  value={pincode}
+                  onChange={(e) => setPincode(e.target.value)}
+                  maxLength={6}
+                  placeholder="600001"
+                  className="flex-1 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-mono"
+                />
+                <button type="submit" className="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold">
+                  Check
+                </button>
+              </form>
+              {deliveryMsg && <p className="text-[11px] text-emerald-700 font-medium">{deliveryMsg}</p>}
+            </div>
+
             <div className="pt-3 border-t border-slate-100 space-y-2 text-[11px] text-slate-500">
               <div className="flex items-center gap-2">
                 <Lock className="h-3.5 w-3.5 text-slate-400" />
@@ -306,6 +351,53 @@ export function ProductDetailPage() {
             </div>
           </div>
         </div>
+      </div>
+
+      {/* Verified Buyer Reviews */}
+      <section className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4 shadow-sm">
+        <div className="flex items-center gap-2">
+          <Star className="h-5 w-5 text-amber-500 fill-amber-400" />
+          <h2 className="text-lg font-bold text-slate-900">Verified Buyer Reviews ({reviews.length})</h2>
+        </div>
+        {reviews.length === 0 ? (
+          <p className="text-sm text-slate-500">No buyer reviews yet for this listing.</p>
+        ) : (
+          <div className="divide-y divide-slate-100">
+            {reviews.map((rev) => (
+              <div key={rev.id} className="py-3 space-y-1">
+                <div className="flex items-center gap-2 text-xs font-semibold text-slate-900">
+                  <span className="px-2 py-0.5 rounded bg-emerald-600 text-white">{rev.rating} ★</span>
+                  <span>{rev.reviewer_email}</span>
+                </div>
+                <p className="text-sm text-slate-700">{rev.comment}</p>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* Mobile Sticky Bottom Buy Bar (Meesho / Flipkart Mobile Pattern) */}
+      <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-slate-200 px-4 py-3 flex items-center gap-3 shadow-lg">
+        <div className="shrink-0">
+          <div className="text-xs text-slate-500">Price</div>
+          <div className="text-base font-bold text-slate-900 tabular-nums">₹{selling.toLocaleString("en-IN")}</div>
+        </div>
+        <button
+          type="button"
+          disabled={product.available_qty < 1}
+          onClick={() => handleAddToCart(false)}
+          className="flex-1 py-2.5 rounded-lg bg-amber-400 text-slate-950 font-bold text-xs"
+        >
+          Add to Cart
+        </button>
+        <button
+          type="button"
+          disabled={product.available_qty < 1}
+          onClick={() => handleAddToCart(true)}
+          className="flex-1 py-2.5 rounded-lg bg-primary text-white font-bold text-xs"
+        >
+          Buy Now
+        </button>
       </div>
     </div>
   );

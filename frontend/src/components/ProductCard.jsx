@@ -1,11 +1,22 @@
 import { Link } from "react-router-dom";
-import { CheckCircle2, MapPin, ShieldCheck, Scale } from "lucide-react";
+import { CheckCircle2, MapPin, ShieldCheck, Scale, Share2 } from "lucide-react";
 import { ConditionGradeBadge } from "./ConditionGradeBadge";
 
 export function ProductCard({ product, isCompared = false, onToggleCompare }) {
   const selling = Number(product.selling_price || 0);
   const original = product.original_price ? Number(product.original_price) : null;
   const discountPct = original && original > selling ? Math.round(((original - selling) / original) * 100) : null;
+
+  const handleShare = (e) => {
+    e.preventDefault();
+    const url = `${window.location.origin}/products/${product.id}`;
+    const text = `Check out ${product.title} for ₹${selling.toLocaleString("en-IN")} on ReCommerce: ${url}`;
+    if (navigator.share) {
+      navigator.share({ title: product.title, text, url }).catch(() => {});
+    } else {
+      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
+    }
+  };
 
   return (
     <div className="group bg-white rounded-xl border border-slate-200 overflow-hidden hover:border-primary/50 hover:shadow-lg transition-all flex flex-col">
@@ -63,19 +74,27 @@ export function ProductCard({ product, isCompared = false, onToggleCompare }) {
             <MapPin className="h-3.5 w-3.5 shrink-0 text-slate-400" />
             {product.location_city}
           </span>
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 shrink-0">
             {product.seller_verified && (
               <span className="inline-flex items-center gap-0.5 text-sky-700 font-semibold" title="Verified Seller">
                 <ShieldCheck className="h-3.5 w-3.5" />
                 {product.seller_type === "BUSINESS" ? "Store" : "Verified"}
               </span>
             )}
+            <button
+              type="button"
+              onClick={handleShare}
+              className="p-1 rounded border border-slate-200 hover:bg-emerald-50 hover:text-emerald-700"
+              title="Share on WhatsApp"
+            >
+              <Share2 className="h-3.5 w-3.5" />
+            </button>
             {onToggleCompare && (
               <button
                 type="button"
                 onClick={() => onToggleCompare(product.id)}
                 className={`p-1 rounded border text-[11px] ${
-                  isCompared ? "border-primary bg-teal-50 text-primary" : "border-slate-200 hover:bg-slate-50"
+                  isCompared ? "border-primary bg-indigo-50 text-primary" : "border-slate-200 hover:bg-slate-50"
                 }`}
                 title="Compare product"
               >
