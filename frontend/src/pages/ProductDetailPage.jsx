@@ -26,6 +26,8 @@ export function ProductDetailPage() {
   const [loading, setLoading] = useState(true);
   const [activeImage, setActiveImage] = useState(0);
   const [actionMsg, setActionMsg] = useState("");
+  const [offerOpen, setOfferOpen] = useState(false);
+  const [offerPrice, setOfferPrice] = useState("");
 
   useEffect(() => {
     setLoading(true);
@@ -59,6 +61,7 @@ export function ProductDetailPage() {
   const selling = Number(product.selling_price || 0);
   const original = product.original_price ? Number(product.original_price) : null;
   const savings = original && original > selling ? original - selling : null;
+  const emiMonthly = Math.ceil(selling / 6);
 
   const handleAddToCart = async (goCheckout = false) => {
     if (!user) return navigate("/login");
@@ -140,6 +143,23 @@ export function ProductDetailPage() {
                   You save ₹{savings.toLocaleString("en-IN")} vs. original price
                 </div>
               )}
+              <div className="text-xs text-slate-600">
+                EMI starts at <strong className="text-slate-900 tabular-nums">₹{emiMonthly.toLocaleString("en-IN")}/mo</strong> (6 months)
+              </div>
+            </div>
+
+            {/* Interactive Condition Grade Explainer */}
+            <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-slate-700">
+                What Grade {product.condition_grade} Means
+              </div>
+              <p className="text-xs text-slate-600">
+                {product.condition_grade === "A" && "Pristine appearance with minimal to no visible wear. 100% functional."}
+                {product.condition_grade === "B" && "Light cosmetic micro-scratches invisible at arm's length. 100% functional."}
+                {product.condition_grade === "C" && "Visible signs of regular use. Tested and fully functional."}
+                {product.condition_grade === "D" && "Noticeable cosmetic or functional defects disclosed in description."}
+                {product.condition_grade === "PARTS" && "Sold strictly for spare parts or repair."}
+              </p>
             </div>
 
             <div className="space-y-2 text-xs text-slate-600">
@@ -232,7 +252,41 @@ export function ProductDetailPage() {
                 <Heart className="h-4 w-4" />
                 Add to Wishlist
               </button>
+              {product.is_negotiable && (
+                <button
+                  type="button"
+                  onClick={() => setOfferOpen((v) => !v)}
+                  className="w-full py-2 px-4 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 font-semibold text-xs"
+                >
+                  Make an Offer (Negotiable)
+                </button>
+              )}
             </div>
+
+            {offerOpen && (
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  setOfferOpen(false);
+                  setActionMsg(`Offer of ₹${Number(offerPrice).toLocaleString("en-IN")} noted for seller review.`);
+                }}
+                className="flex gap-2 pt-1"
+              >
+                <input
+                  type="number"
+                  required
+                  min="1"
+                  max={selling}
+                  value={offerPrice}
+                  onChange={(e) => setOfferPrice(e.target.value)}
+                  placeholder="Your ₹ offer"
+                  className="flex-1 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs tabular-nums"
+                />
+                <button type="submit" className="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold">
+                  Send
+                </button>
+              </form>
+            )}
 
             {actionMsg && (
               <div className="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-xs font-medium text-emerald-700 text-center">

@@ -4,14 +4,26 @@ import {
   ShieldCheck,
   CheckCircle2,
   Truck,
-  RotateCcw,
   ArrowRight,
   Sparkles,
   Tag,
+  TrendingUp,
+  Leaf,
+  Wallet,
 } from "lucide-react";
 import { catalogService } from "../services/catalogService";
 import { ProductCard } from "../components/ProductCard";
 import { ConditionGradeBadge } from "../components/ConditionGradeBadge";
+import { ResaleEstimatorWidget } from "../components/ResaleEstimatorWidget";
+
+const TRENDING_CHIPS = [
+  { label: "ReCommerce Inspected", to: "/marketplace?is_inspected=true" },
+  { label: "Under ₹15,000", to: "/marketplace?max_price=15000" },
+  { label: "Grade A Like-New", to: "/marketplace?condition_grade=A" },
+  { label: "Mobiles & Tablets", to: "/marketplace?category=mobiles-and-tablets" },
+  { label: "Laptops", to: "/marketplace?category=computers-and-laptops" },
+  { label: "Furniture", to: "/marketplace?category=furniture" },
+];
 
 export function HomePage() {
   const [categories, setCategories] = useState([]);
@@ -27,6 +39,23 @@ export function HomePage() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-8">
+      {/* Trending Quick Chips Bar */}
+      <div className="flex items-center gap-2.5 overflow-x-auto pb-1">
+        <span className="inline-flex items-center gap-1 text-xs font-bold text-slate-700 shrink-0">
+          <TrendingUp className="h-3.5 w-3.5 text-amber-600" />
+          Trending:
+        </span>
+        {TRENDING_CHIPS.map((chip) => (
+          <Link
+            key={chip.label}
+            to={chip.to}
+            className="shrink-0 px-3 py-1 rounded-full bg-white border border-slate-200 hover:border-primary hover:text-primary text-xs font-medium text-slate-700 transition-colors shadow-sm"
+          >
+            {chip.label}
+          </Link>
+        ))}
+      </div>
+
       {/* Flipkart-style Category Quick Strip */}
       {categories.length > 0 && (
         <section className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm overflow-x-auto">
@@ -47,23 +76,23 @@ export function HomePage() {
         </section>
       )}
 
-      {/* Hero Split Banner (Amazon/Flipkart + Back Market Aesthetic) */}
-      <section className="grid lg:grid-cols-3 gap-4">
-        <div className="lg:col-span-2 rounded-2xl bg-gradient-to-br from-slate-900 via-slate-800 to-teal-900 text-white p-8 sm:p-10 flex flex-col justify-between shadow-md">
+      {/* Hero Split: Banner + Cashify-style Instant Resale Estimator */}
+      <section className="grid lg:grid-cols-12 gap-5 items-stretch">
+        <div className="lg:col-span-7 rounded-2xl bg-gradient-to-br from-slate-900 via-slate-800 to-teal-900 text-white p-8 sm:p-10 flex flex-col justify-between shadow-md">
           <div className="space-y-4 max-w-xl">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-500/20 text-teal-300 border border-teal-400/30 text-xs font-semibold">
               <Sparkles className="h-3.5 w-3.5" />
               ReCommerce Assured · Tamil Nadu Launch
             </span>
             <h1 className="text-3xl sm:text-4xl font-bold tracking-tight leading-tight">
-              Refurbished &amp; Pre-Owned Tech, Graded Like New.
+              Buy Smart. Sell Fast. Trust Every Grade.
             </h1>
             <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
-              Save up to 60% on certified phones, laptops, electronics &amp; home essentials—with
-              transparent Condition Grades (A–Parts), optional expert inspection, and Razorpay escrow.
+              India&apos;s hybrid C2C + B2C marketplace for verified pre-owned &amp; refurbished
+              products—with transparent Condition Grades, optional expert inspection, and Razorpay escrow.
             </p>
           </div>
-          <div className="flex flex-wrap gap-3 pt-6">
+          <div className="flex flex-wrap items-center gap-3 pt-6">
             <Link
               to="/marketplace"
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition-colors"
@@ -75,45 +104,62 @@ export function HomePage() {
               to="/seller/onboarding"
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-white/10 hover:bg-white/20 text-white font-semibold text-sm border border-white/20 transition-colors"
             >
-              Sell Your Item
+              Open Seller Store
             </Link>
+            <span className="inline-flex items-center gap-1.5 text-xs text-teal-300 font-medium ml-auto">
+              <Leaf className="h-4 w-4" />
+              Circular Economy · Zero E-Waste
+            </span>
           </div>
         </div>
 
-        {/* Right Trust Highlights Card */}
-        <div className="bg-white rounded-2xl border border-slate-200 p-6 flex flex-col justify-between gap-4 shadow-sm">
-          <div className="space-y-4">
-            <h2 className="text-sm font-bold text-slate-900 uppercase tracking-wider">
-              Why ReCommerce Beats Classifieds
-            </h2>
-            <div className="flex items-start gap-3">
-              <CheckCircle2 className="h-5 w-5 text-emerald-600 shrink-0 mt-0.5" />
-              <div>
-                <div className="text-sm font-semibold text-slate-900">Expert Product Inspection</div>
-                <p className="text-xs text-slate-600">Independent grade verification before you buy.</p>
-              </div>
+        <div className="lg:col-span-5 flex flex-col justify-between gap-4">
+          <ResaleEstimatorWidget />
+        </div>
+      </section>
+
+      {/* Easy-to-Understand 3-Step Visual Explainer */}
+      <section className="grid md:grid-cols-3 gap-4">
+        <div className="bg-white rounded-2xl border border-slate-200 p-5 flex items-start gap-4 shadow-sm">
+          <div className="h-10 w-10 rounded-xl bg-teal-50 text-primary font-bold flex items-center justify-center shrink-0">
+            1
+          </div>
+          <div>
+            <div className="font-bold text-sm text-slate-900 flex items-center gap-1.5">
+              <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+              Pick Your Condition Grade
             </div>
-            <div className="flex items-start gap-3">
-              <ShieldCheck className="h-5 w-5 text-primary shrink-0 mt-0.5" />
-              <div>
-                <div className="text-sm font-semibold text-slate-900">Verified C2C &amp; B2C Sellers</div>
-                <p className="text-xs text-slate-600">KYC &amp; GSTIN checked sellers with public ratings.</p>
-              </div>
+            <p className="text-xs text-slate-600 mt-1">
+              Compare Grade A to Parts clearly—plus filter for ReCommerce Inspected items.
+            </p>
+          </div>
+        </div>
+        <div className="bg-white rounded-2xl border border-slate-200 p-5 flex items-start gap-4 shadow-sm">
+          <div className="h-10 w-10 rounded-xl bg-amber-50 text-amber-700 font-bold flex items-center justify-center shrink-0">
+            2
+          </div>
+          <div>
+            <div className="font-bold text-sm text-slate-900 flex items-center gap-1.5">
+              <Wallet className="h-4 w-4 text-amber-600" />
+              Escrow-Protected Checkout
             </div>
-            <div className="flex items-start gap-3">
-              <Truck className="h-5 w-5 text-sky-600 shrink-0 mt-0.5" />
-              <div>
-                <div className="text-sm font-semibold text-slate-900">Managed Pickup &amp; Delivery</div>
-                <p className="text-xs text-slate-600">Tracked doorstep fulfillment across Tamil Nadu.</p>
-              </div>
+            <p className="text-xs text-slate-600 mt-1">
+              Pay safely via Razorpay. Single-stock items are reserved atomically for you.
+            </p>
+          </div>
+        </div>
+        <div className="bg-white rounded-2xl border border-slate-200 p-5 flex items-start gap-4 shadow-sm">
+          <div className="h-10 w-10 rounded-xl bg-sky-50 text-sky-700 font-bold flex items-center justify-center shrink-0">
+            3
+          </div>
+          <div>
+            <div className="font-bold text-sm text-slate-900 flex items-center gap-1.5">
+              <Truck className="h-4 w-4 text-sky-600" />
+              Tracked Delivery &amp; Returns
             </div>
-            <div className="flex items-start gap-3">
-              <RotateCcw className="h-5 w-5 text-amber-600 shrink-0 mt-0.5" />
-              <div>
-                <div className="text-sm font-semibold text-slate-900">Escrow &amp; Easy Returns</div>
-                <p className="text-xs text-slate-600">Your payment is protected until delivery.</p>
-              </div>
-            </div>
+            <p className="text-xs text-slate-600 mt-1">
+              Live AWB shipment tracking across Tamil Nadu with 7-day eligible returns.
+            </p>
           </div>
         </div>
       </section>
@@ -121,7 +167,10 @@ export function HomePage() {
       {/* Back Market-style Condition Grade Guide */}
       <section className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <h2 className="text-lg font-bold text-slate-900">Transparent Condition Grading</h2>
+          <div className="flex items-center gap-2">
+            <ShieldCheck className="h-5 w-5 text-primary" />
+            <h2 className="text-lg font-bold text-slate-900">Transparent Condition Grading</h2>
+          </div>
           <Link to="/marketplace" className="text-xs font-semibold text-primary hover:underline">
             Filter by grade →
           </Link>
