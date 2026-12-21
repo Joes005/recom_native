@@ -12,6 +12,7 @@ import {
   Zap,
   Star,
   Truck,
+  MessageCircle,
 } from "lucide-react";
 import api from "../services/api";
 import { catalogService } from "../services/catalogService";
@@ -35,6 +36,8 @@ export function ProductDetailPage() {
   const [offerPrice, setOfferPrice] = useState("");
   const [pincode, setPincode] = useState("600001");
   const [deliveryMsg, setDeliveryMsg] = useState("");
+  const [chatMessage, setChatMessage] = useState("");
+  const [conversation, setConversation] = useState(null);
 
   useEffect(() => {
     setLoading(true);
@@ -352,6 +355,53 @@ export function ProductDetailPage() {
           </div>
         </div>
       </div>
+
+      {/* Ask Seller / Live Chat */}
+      <section className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4 shadow-sm">
+        <div className="flex items-center gap-2">
+          <MessageCircle className="h-5 w-5 text-primary" />
+          <h2 className="text-lg font-bold text-slate-900">Ask the Seller</h2>
+        </div>
+
+        {conversation?.messages?.length > 0 && (
+          <div className="space-y-2 bg-slate-50 rounded-xl p-4 border border-slate-100 max-h-60 overflow-y-auto">
+            {conversation.messages.map((m) => (
+              <div key={m.id} className="text-xs">
+                <span className="font-semibold text-slate-900">{m.sender_email}: </span>
+                <span className="text-slate-700">{m.body}</span>
+              </div>
+            ))}
+          </div>
+        )}
+
+        <form
+          onSubmit={async (e) => {
+            e.preventDefault();
+            if (!user) return navigate("/login");
+            if (!chatMessage.trim()) return;
+            const res = await api.post("/conversations/start/", {
+              product_id: product.id,
+              body: chatMessage.trim(),
+            });
+            setConversation(res.data.data);
+            setChatMessage("");
+          }}
+          className="flex gap-2"
+        >
+          <input
+            value={chatMessage}
+            onChange={(e) => setChatMessage(e.target.value)}
+            placeholder="Ask about battery health, bill, accessories, or pickup..."
+            className="flex-1 rounded-lg border border-slate-300 px-3.5 py-2 text-sm"
+          />
+          <button
+            type="submit"
+            className="px-4 py-2 rounded-lg bg-primary hover:bg-primary-hover text-white text-xs font-semibold"
+          >
+            Send Message
+          </button>
+        </form>
+      </section>
 
       {/* Verified Buyer Reviews */}
       <section className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4 shadow-sm">

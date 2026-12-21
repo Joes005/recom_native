@@ -1,10 +1,16 @@
 import uuid
+from django.db.models import Q
 from django.shortcuts import get_object_or_404
 from rest_framework import generics, permissions, status
+from rest_framework.exceptions import PermissionDenied
 from rest_framework.views import APIView
 from core.responses import success_response
-from .models import Notification, NotificationPreference, SupportMessage, SupportTicket
+from apps.catalog.models import Product
+from apps.sellers.services import get_seller_for_user
+from .models import Conversation, Message, Notification, NotificationPreference, SupportMessage, SupportTicket
 from .serializers import (
+    ConversationSerializer,
+    MessageSerializer,
     NotificationPreferenceSerializer,
     NotificationSerializer,
     SupportMessageSerializer,
@@ -66,3 +72,44 @@ class SupportTicketMessageCreateView(APIView):
         ticket = get_object_or_404(SupportTicket, pk=pk)
         msg = SupportMessage.objects.create(ticket=ticket, sender=request.user, body=request.data.get("body", ""))
         return success_response(data=SupportMessageSerializer(msg).data, http_status=status.HTTP_201_CREATED)
+
+
+class ConversationListView(generics.ListAPIView):
+    serializer_class = ConversationSerializer
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get_queryset(self):
+        seller = get_seller_for_user(self.request.user)
+        q = Q(buyer=self.request.user)
+        if seller:
+            q |= Q(seller=seller)
+        return Conversation.objects.filter(q).select_related("product", "seller").prefetch_related("messages__sender")
+
+
+class ConversationStartView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    def post(self, request):
+        product = get_object_or_404(Product.objects.select_related("seller"), pk=request.data.get("product_id"))
+        conv, _ = Conversation.objects.get_or_create(
+            product=product,
+            buyer=request.user,
+            defaults={"seller": product.seller},
+        )
+        body = (request.data.get("body") or "").strip()
+        if body:
+            Message.objects.create(conversation=conv, sender=request.user, body=body)
+        return success_response(data=ConversationSerializer(conv).data, http_status=status.HTTP_201_CREATED)
+
+
+class ConversationMessageCreateView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    def post(self, request, pk):
+        conv = get_object_or_404(Conversation.objects.select_related("seller"), pk=pk)
+        seller = get_seller_for_user(request.user)
+        is_participant = conv.buyer_id == request.user.id or (seller and conv.seller_id == seller.id)
+        if not is_participant:
+            raise PermissionDenied("Not authorized for this conversation.")
+        msg = Message.objects.create(conversation=conv, sender=request.user, body=request.data.get("body", ""))
+        return success_response(data=MessageSerializer(msg).data, http_status=status.HTTP_201_CREATED)

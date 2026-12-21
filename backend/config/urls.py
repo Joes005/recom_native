@@ -35,5 +35,6 @@ urlpatterns = [
     path("api/v1/disputes/", include("apps.trust.urls.dispute_urls")),
     path("api/v1/support/", include("apps.communications.urls.support_urls")),
     path("api/v1/notifications/", include("apps.communications.urls.notification_urls")),
+    path("api/v1/conversations/", include("apps.communications.urls.conversation_urls")),
     path("api/v1/admin/", include("apps.admin_ops.urls")),
 ]

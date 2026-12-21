@@ -119,3 +119,30 @@ class AdminOpsLogisticsTrustAPITestCase(APITestCase):
         kpi_res = self.client.get(reverse("admin-dashboard"))
         self.assertEqual(kpi_res.status_code, status.HTTP_200_OK)
         self.assertIn("gmv", kpi_res.data["data"])
+
+        # Buyer starts conversation with seller, seller replies, outsider gets 403
+        self.client.force_authenticate(user=self.buyer)
+        conv_res = self.client.post(
+            reverse("conversation-start"),
+            {"product_id": str(self.product.id), "body": "Is warranty bill included?"},
+            format="json",
+        )
+        self.assertEqual(conv_res.status_code, status.HTTP_201_CREATED)
+        conv_id = conv_res.data["data"]["id"]
+
+        self.client.force_authenticate(user=self.seller_user)
+        reply_res = self.client.post(
+            reverse("conversation-message-add", args=[conv_id]),
+            {"body": "Yes, original invoice included."},
+            format="json",
+        )
+        self.assertEqual(reply_res.status_code, status.HTTP_201_CREATED)
+
+        outsider = User.objects.create_user(email="outsider@ops.in", password="StrongPassword!123")
+        self.client.force_authenticate(user=outsider)
+        denied = self.client.post(
+            reverse("conversation-message-add", args=[conv_id]),
+            {"body": "Spam"},
+            format="json",
+        )
+        self.assertEqual(denied.status_code, status.HTTP_403_FORBIDDEN)
