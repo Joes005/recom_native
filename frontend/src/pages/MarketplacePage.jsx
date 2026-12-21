@@ -8,6 +8,8 @@ export function MarketplacePage() {
   const [searchParams] = useSearchParams();
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
+  const [categoryAttrs, setCategoryAttrs] = useState([]);
+  const [attrFilters, setAttrFilters] = useState({});
   const [loading, setLoading] = useState(true);
   const [compareIds, setCompareIds] = useState([]);
 
@@ -36,14 +38,33 @@ export function MarketplacePage() {
   }, []);
 
   useEffect(() => {
+    if (!filters.category) {
+      setCategoryAttrs([]);
+      setAttrFilters({});
+      return;
+    }
+    catalogService
+      .getCategoryAttributes(filters.category)
+      .then((attrs) => setCategoryAttrs(attrs.filter((a) => a.is_filterable)))
+      .catch(() => setCategoryAttrs([]));
+  }, [filters.category]);
+
+  useEffect(() => {
     setLoading(true);
-    const params = Object.fromEntries(Object.entries(filters).filter(([, v]) => v !== ""));
+    const params = {
+      ...Object.fromEntries(Object.entries(filters).filter(([, v]) => v !== "")),
+      ...Object.fromEntries(
+        Object.entries(attrFilters)
+          .filter(([, v]) => v !== "")
+          .map(([code, v]) => [`attr_${code}`, v])
+      ),
+    };
     catalogService
       .getProducts(params)
       .then((res) => setProducts(res.data || []))
       .catch(() => setProducts([]))
       .finally(() => setLoading(false));
-  }, [filters]);
+  }, [filters, attrFilters]);
 
   const toggleCompare = (id) => {
     setCompareIds((prev) =>
@@ -151,6 +172,40 @@ export function MarketplacePage() {
             />
             ReCommerce Inspected Only
           </label>
+
+          {categoryAttrs.length > 0 && (
+            <div className="pt-3 border-t border-slate-100 space-y-3">
+              <div className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                Specs Filter
+              </div>
+              {categoryAttrs.map((attr) => (
+                <div key={attr.id} className="space-y-1">
+                  <label className="block text-xs font-medium text-slate-600">{attr.name}</label>
+                  {attr.data_type === "SELECT" && attr.options_json?.length > 0 ? (
+                    <select
+                      value={attrFilters[attr.code] || ""}
+                      onChange={(e) => setAttrFilters({ ...attrFilters, [attr.code]: e.target.value })}
+                      className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+                    >
+                      <option value="">Any {attr.name}</option>
+                      {attr.options_json.map((opt) => (
+                        <option key={opt} value={opt}>
+                          {opt}
+                        </option>
+                      ))}
+                    </select>
+                  ) : (
+                    <input
+                      value={attrFilters[attr.code] || ""}
+                      onChange={(e) => setAttrFilters({ ...attrFilters, [attr.code]: e.target.value })}
+                      placeholder={`Filter ${attr.name}`}
+                      className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+                    />
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
         </aside>
 
         <div className="flex-1">

@@ -129,3 +129,9 @@ class CatalogAndInventoryAPITestCase(APITestCase):
         pub_list_after = self.client.get(self.products_url)
         self.assertEqual(pub_list_after.data["meta"]["total"], 1)
         self.assertEqual(Product.objects.get(id=product_id).inventory.available_qty, 1)
+
+        # Dynamic attribute filter (?attr_ram=8GB matches, ?attr_ram=16GB returns 0)
+        match_attr = self.client.get(self.products_url, {"attr_ram": "8GB"})
+        self.assertEqual(match_attr.data["meta"]["total"], 1)
+        no_match_attr = self.client.get(self.products_url, {"attr_ram": "16GB"})
+        self.assertEqual(no_match_attr.data["meta"]["total"], 0)

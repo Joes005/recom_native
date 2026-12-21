@@ -16,6 +16,7 @@ import { BrandLogo } from "../components/BrandLogo";
 import { useAuth } from "../context/AuthContext";
 import { useCart } from "../context/CartContext";
 import { catalogService } from "../services/catalogService";
+import { useDebounce } from "../hooks/useDebounce";
 import api from "../services/api";
 
 export function PublicLayout() {
@@ -27,6 +28,10 @@ export function PublicLayout() {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCat, setSelectedCat] = useState("");
   const [unreadCount, setUnreadCount] = useState(0);
+  const [suggestions, setSuggestions] = useState([]);
+  const [showSuggestions, setShowSuggestions] = useState(false);
+
+  const debouncedQuery = useDebounce(searchQuery, 300);
 
   const isStaff = user?.roles?.some((r) =>
     ["ADMIN", "SUPER_ADMIN", "MODERATOR", "INSPECTOR", "OPERATIONS", "FINANCE", "SUPPORT"].includes(r)
@@ -50,8 +55,24 @@ export function PublicLayout() {
       .catch(() => setUnreadCount(0));
   }, [user]);
 
+  useEffect(() => {
+    if (!debouncedQuery.trim() || debouncedQuery.trim().length < 2) {
+      setSuggestions([]);
+      return;
+    }
+    catalogService
+      .getProducts({
+        search: debouncedQuery.trim(),
+        page_size: 5,
+        ...(selectedCat ? { category: selectedCat } : {}),
+      })
+      .then((res) => setSuggestions(res.data || []))
+      .catch(() => setSuggestions([]));
+  }, [debouncedQuery, selectedCat]);
+
   const handleSearch = (e) => {
     e.preventDefault();
+    setShowSuggestions(false);
     const params = new URLSearchParams();
     if (searchQuery.trim()) params.set("search", searchQuery.trim());
     if (selectedCat) params.set("category", selectedCat);
@@ -77,36 +98,66 @@ export function PublicLayout() {
             </div>
           </div>
 
-          {/* Global Search Bar */}
-          <form onSubmit={handleSearch} className="flex-1 flex items-center max-w-2xl">
-            <select
-              aria-label="Category"
-              value={selectedCat}
-              onChange={(e) => setSelectedCat(e.target.value)}
-              className="hidden sm:block h-10 rounded-l-lg bg-slate-100 text-slate-800 text-xs font-medium px-2.5 border-r border-slate-300 focus:outline-none max-w-[140px]"
-            >
-              <option value="">All</option>
-              {categories.map((c) => (
-                <option key={c.id} value={c.slug}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
-            <input
-              type="search"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search pre-owned phones, laptops, furniture..."
-              className="w-full h-10 px-3.5 text-sm text-slate-900 bg-white rounded-l-lg sm:rounded-l-none focus:outline-none"
-            />
-            <button
-              type="submit"
-              aria-label="Search"
-              className="h-10 px-4 rounded-r-lg bg-amber-500 hover:bg-amber-600 text-slate-950 font-semibold flex items-center justify-center transition-colors"
-            >
-              <Search className="h-4 w-4" />
-            </button>
-          </form>
+          {/* Global Search Bar with Live Autocomplete */}
+          <div className="relative flex-1 max-w-2xl">
+            <form onSubmit={handleSearch} className="flex items-center w-full">
+              <select
+                aria-label="Category"
+                value={selectedCat}
+                onChange={(e) => setSelectedCat(e.target.value)}
+                className="hidden sm:block h-10 rounded-l-lg bg-slate-100 text-slate-800 text-xs font-medium px-2.5 border-r border-slate-300 focus:outline-none max-w-[140px]"
+              >
+                <option value="">All</option>
+                {categories.map((c) => (
+                  <option key={c.id} value={c.slug}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+              <input
+                type="search"
+                value={searchQuery}
+                onFocus={() => setShowSuggestions(true)}
+                onBlur={() => setTimeout(() => setShowSuggestions(false), 180)}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
+                  setShowSuggestions(true);
+                }}
+                placeholder="Search pre-owned phones, laptops, furniture..."
+                className="w-full h-10 px-3.5 text-sm text-slate-900 bg-white rounded-l-lg sm:rounded-l-none focus:outline-none"
+              />
+              <button
+                type="submit"
+                aria-label="Search"
+                className="h-10 px-4 rounded-r-lg bg-amber-500 hover:bg-amber-600 text-slate-950 font-semibold flex items-center justify-center transition-colors"
+              >
+                <Search className="h-4 w-4" />
+              </button>
+            </form>
+
+            {showSuggestions && suggestions.length > 0 && (
+              <div className="absolute left-0 right-0 top-11 bg-white text-slate-900 rounded-xl border border-slate-200 shadow-xl z-50 divide-y divide-slate-100 overflow-hidden">
+                {suggestions.map((item) => (
+                  <Link
+                    key={item.id}
+                    to={`/products/${item.id}`}
+                    onClick={() => setShowSuggestions(false)}
+                    className="flex items-center justify-between px-4 py-2.5 hover:bg-indigo-50/60 text-sm"
+                  >
+                    <div className="min-w-0">
+                      <div className="font-semibold text-slate-900 truncate">{item.title}</div>
+                      <div className="text-[11px] text-slate-500">
+                        {item.category_name} · Grade {item.condition_grade}
+                      </div>
+                    </div>
+                    <span className="font-bold text-primary tabular-nums shrink-0 ml-3">
+                      ₹{Number(item.selling_price).toLocaleString("en-IN")}
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            )}
+          </div>
 
           {/* Right Actions */}
           <nav className="flex items-center gap-1.5 sm:gap-3 shrink-0">

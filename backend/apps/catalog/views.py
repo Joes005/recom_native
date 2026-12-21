@@ -52,14 +52,22 @@ class ProductViewSet(viewsets.ModelViewSet):
         qs = Product.objects.select_related("category", "seller", "inventory").prefetch_related(
             "images", "attributes__attribute"
         )
-        if self.action in ("list", "retrieve") and self.request.query_params.get("mine") != "true":
-            return qs.filter(status=Product.Status.ACTIVE)
+        # Dynamic CategoryAttribute filtering (?attr_ram=8GB)
+        for param, val in self.request.query_params.items():
+            if param.startswith("attr_") and val:
+                attr_code = param[5:]
+                qs = qs.filter(
+                    attributes__attribute__code=attr_code,
+                    attributes__value_text__iexact=val.strip(),
+                )
+        if self.action in ("list", "retrieve", "compare") and self.request.query_params.get("mine") != "true":
+            return qs.filter(status=Product.Status.ACTIVE).distinct()
         seller = get_seller_for_user(self.request.user) if self.request.user.is_authenticated else None
         if self.request.user.is_authenticated and self.request.user.has_any_role(("ADMIN", "SUPER_ADMIN", "MODERATOR")):
-            return qs
+            return qs.distinct()
         if seller:
-            return qs.filter(seller=seller)
-        return qs.filter(status=Product.Status.ACTIVE)
+            return qs.filter(seller=seller).distinct()
+        return qs.filter(status=Product.Status.ACTIVE).distinct()
 
     def get_serializer_class(self):
         if self.action == "create":
