@@ -1,24 +1,35 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { Search, SlidersHorizontal, Scale } from "lucide-react";
 import { catalogService } from "../services/catalogService";
 import { ProductCard } from "../components/ProductCard";
 
 export function MarketplacePage() {
+  const [searchParams] = useSearchParams();
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [compareIds, setCompareIds] = useState([]);
 
   const [filters, setFilters] = useState({
-    search: "",
-    category: "",
-    condition_grade: "",
+    search: searchParams.get("search") || "",
+    category: searchParams.get("category") || "",
+    condition_grade: searchParams.get("condition_grade") || "",
     min_price: "",
     max_price: "",
-    is_inspected: "",
+    is_inspected: searchParams.get("is_inspected") || "",
     ordering: "-created_at",
   });
+
+  useEffect(() => {
+    setFilters((prev) => ({
+      ...prev,
+      search: searchParams.get("search") || "",
+      category: searchParams.get("category") || "",
+      condition_grade: searchParams.get("condition_grade") || "",
+      is_inspected: searchParams.get("is_inspected") || "",
+    }));
+  }, [searchParams]);
 
   useEffect(() => {
     catalogService.getCategories().then(setCategories).catch(() => setCategories([]));

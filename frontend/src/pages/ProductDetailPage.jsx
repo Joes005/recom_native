@@ -1,6 +1,16 @@
 import { useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
-import { CheckCircle2, MapPin, ShieldCheck, AlertCircle, ShoppingCart, Heart } from "lucide-react";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import {
+  CheckCircle2,
+  MapPin,
+  ShieldCheck,
+  AlertCircle,
+  ShoppingCart,
+  Heart,
+  Lock,
+  RotateCcw,
+  Zap,
+} from "lucide-react";
 import { catalogService } from "../services/catalogService";
 import { shoppingService } from "../services/shoppingService";
 import { useCart } from "../context/CartContext";
@@ -46,12 +56,33 @@ export function ProductDetailPage() {
 
   const images = product.images || [];
   const currentImg = images[activeImage]?.image_key || product.primary_image;
+  const selling = Number(product.selling_price || 0);
+  const original = product.original_price ? Number(product.original_price) : null;
+  const savings = original && original > selling ? original - selling : null;
+
+  const handleAddToCart = async (goCheckout = false) => {
+    if (!user) return navigate("/login");
+    await addToCart(product.id, 1);
+    if (goCheckout) navigate("/cart");
+    else setActionMsg("Added to your cart!");
+  };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      <div className="grid lg:grid-cols-2 gap-8">
-        <div className="space-y-3">
-          <div className="aspect-[4/3] bg-white rounded-2xl border border-slate-200 overflow-hidden flex items-center justify-center">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+      {/* Breadcrumb */}
+      <nav className="text-xs text-slate-500 flex items-center gap-2">
+        <Link to="/marketplace" className="hover:text-primary">Marketplace</Link>
+        <span>/</span>
+        <span className="text-slate-700 font-medium">{product.category_name}</span>
+        <span>/</span>
+        <span className="text-slate-900 truncate max-w-xs">{product.title}</span>
+      </nav>
+
+      {/* Amazon-style 3-Column PDP */}
+      <div className="grid lg:grid-cols-12 gap-6">
+        {/* Column 1: Sticky Gallery */}
+        <div className="lg:col-span-5 space-y-3">
+          <div className="aspect-[4/3] bg-white rounded-2xl border border-slate-200 overflow-hidden flex items-center justify-center shadow-sm">
             {currentImg ? (
               <img src={currentImg} alt={product.title} className="w-full h-full object-cover" />
             ) : (
@@ -59,7 +90,7 @@ export function ProductDetailPage() {
             )}
           </div>
           {images.length > 1 && (
-            <div className="flex gap-2 overflow-x-auto">
+            <div className="flex gap-2 overflow-x-auto pb-1">
               {images.map((img, idx) => (
                 <button
                   key={img.id}
@@ -76,12 +107,10 @@ export function ProductDetailPage() {
           )}
         </div>
 
-        <div className="space-y-6">
-          <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
+        {/* Column 2: Product Details & Specifications */}
+        <div className="lg:col-span-4 space-y-5">
+          <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4 shadow-sm">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-xs font-medium text-primary bg-teal-50 px-2.5 py-0.5 rounded-full">
-                {product.category_name}
-              </span>
               <ConditionGradeBadge grade={product.condition_grade} />
               {product.is_inspected ? (
                 <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-700 text-white">
@@ -89,78 +118,65 @@ export function ProductDetailPage() {
                   ReCommerce Inspected
                 </span>
               ) : (
-                <span className="text-xs text-slate-500">Not physically inspected</span>
+                <span className="text-xs text-slate-500">Seller-graded (Not physically inspected)</span>
               )}
             </div>
 
-            <h1 className="text-2xl font-bold text-slate-900">{product.title}</h1>
+            <h1 className="text-xl sm:text-2xl font-bold text-slate-900 leading-snug">{product.title}</h1>
 
-            <div className="flex items-baseline gap-3">
-              <span className="text-3xl font-bold text-slate-900 tabular-nums">
-                ₹{Number(product.selling_price).toLocaleString("en-IN")}
-              </span>
-              {product.original_price && (
-                <span className="text-sm text-slate-400 line-through tabular-nums">
-                  ₹{Number(product.original_price).toLocaleString("en-IN")}
+            <div className="border-t border-b border-slate-100 py-3 space-y-1">
+              <div className="flex items-baseline gap-3">
+                <span className="text-3xl font-bold text-slate-900 tabular-nums">
+                  ₹{selling.toLocaleString("en-IN")}
                 </span>
+                {original && original > selling && (
+                  <span className="text-sm text-slate-400 line-through tabular-nums">
+                    ₹{original.toLocaleString("en-IN")}
+                  </span>
+                )}
+              </div>
+              {savings && (
+                <div className="text-xs font-semibold text-emerald-700">
+                  You save ₹{savings.toLocaleString("en-IN")} vs. original price
+                </div>
               )}
-              {product.is_negotiable && (
-                <span className="text-xs font-medium px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200">
-                  Negotiable
+            </div>
+
+            <div className="space-y-2 text-xs text-slate-600">
+              <div className="flex items-center gap-2">
+                <ShieldCheck className="h-4 w-4 text-sky-600 shrink-0" />
+                <span>
+                  Sold by <strong className="text-slate-900">{product.seller_name}</strong> ·{" "}
+                  {product.seller_verified ? (
+                    <span className="text-sky-700 font-semibold">Verified Seller</span>
+                  ) : (
+                    <span>Unverified Seller</span>
+                  )}
                 </span>
-              )}
+              </div>
+              <div className="flex items-center gap-2">
+                <MapPin className="h-4 w-4 text-slate-400 shrink-0" />
+                <span>
+                  Ships from {product.location_city}, {product.location_state} ({product.postal_code})
+                </span>
+              </div>
             </div>
 
-            <div className="pt-3 border-t border-slate-100 flex flex-wrap gap-4 text-xs text-slate-600">
-              <span className="inline-flex items-center gap-1">
-                <MapPin className="h-4 w-4 text-slate-400" />
-                {product.location_city}, {product.location_state} ({product.postal_code})
-              </span>
-              <span className="inline-flex items-center gap-1">
-                <ShieldCheck className="h-4 w-4 text-sky-600" />
-                Seller: <strong>{product.seller_name}</strong> ({product.seller_verified ? "Verified Seller" : "Unverified"})
-              </span>
-            </div>
-
-            <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-line">{product.description}</p>
-
-            <div className="pt-3 flex flex-wrap gap-3">
-              <button
-                type="button"
-                onClick={async () => {
-                  if (!user) return navigate("/login");
-                  await addToCart(product.id, 1);
-                  setActionMsg("Added to cart");
-                }}
-                className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-primary hover:bg-primary-hover text-white font-semibold text-sm"
-              >
-                <ShoppingCart className="h-4 w-4" />
-                Add to Cart
-              </button>
-              <button
-                type="button"
-                onClick={async () => {
-                  if (!user) return navigate("/login");
-                  await shoppingService.addToWishlist(product.id);
-                  setActionMsg("Saved to wishlist");
-                }}
-                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold text-sm"
-              >
-                <Heart className="h-4 w-4" />
-                Wishlist
-              </button>
-            </div>
-            {actionMsg && <p className="text-xs font-medium text-emerald-700">{actionMsg}</p>}
+            <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-line pt-2">
+              {product.description}
+            </p>
           </div>
 
           {product.attributes?.length > 0 && (
-            <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-3">
-              <h2 className="text-sm font-bold text-slate-900 uppercase tracking-wider">Specifications</h2>
+            <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-3 shadow-sm">
+              <h2 className="text-xs font-bold text-slate-900 uppercase tracking-wider">
+                Technical Specifications
+              </h2>
               <dl className="grid grid-cols-2 gap-3 text-sm">
                 {product.attributes.map((attr) => (
                   <div key={attr.attribute} className="border-b border-slate-100 pb-2">
                     <dt className="text-xs text-slate-500">{attr.attribute_name}</dt>
-                    <dd className="font-medium text-slate-900">
+                    <dd className="font-semibold text-slate-900">
                       {attr.value_text || attr.value_number || String(attr.value_boolean)} {attr.unit}
                     </dd>
                   </div>
@@ -168,6 +184,73 @@ export function ProductDetailPage() {
               </dl>
             </div>
           )}
+        </div>
+
+        {/* Column 3: Amazon-Style Buy Box */}
+        <div className="lg:col-span-3">
+          <div className="sticky top-28 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+            <div className="text-2xl font-bold text-slate-900 tabular-nums">
+              ₹{selling.toLocaleString("en-IN")}
+            </div>
+
+            <div className="text-xs font-semibold text-emerald-700">
+              {product.available_qty === 1
+                ? "Only 1 unit left — order soon"
+                : product.available_qty > 1
+                ? `In Stock (${product.available_qty} available)`
+                : "Currently Out of Stock"}
+            </div>
+
+            <div className="space-y-2.5 pt-1">
+              <button
+                type="button"
+                disabled={product.available_qty < 1}
+                onClick={() => handleAddToCart(false)}
+                className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg bg-amber-400 hover:bg-amber-500 disabled:opacity-50 text-slate-950 font-bold text-sm transition-colors"
+              >
+                <ShoppingCart className="h-4 w-4" />
+                Add to Cart
+              </button>
+              <button
+                type="button"
+                disabled={product.available_qty < 1}
+                onClick={() => handleAddToCart(true)}
+                className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg bg-primary hover:bg-primary-hover disabled:opacity-50 text-white font-bold text-sm transition-colors"
+              >
+                <Zap className="h-4 w-4" />
+                Buy Now
+              </button>
+              <button
+                type="button"
+                onClick={async () => {
+                  if (!user) return navigate("/login");
+                  await shoppingService.addToWishlist(product.id);
+                  setActionMsg("Saved to wishlist!");
+                }}
+                className="w-full inline-flex items-center justify-center gap-2 py-2 px-4 rounded-lg border border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold text-xs"
+              >
+                <Heart className="h-4 w-4" />
+                Add to Wishlist
+              </button>
+            </div>
+
+            {actionMsg && (
+              <div className="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-xs font-medium text-emerald-700 text-center">
+                {actionMsg}
+              </div>
+            )}
+
+            <div className="pt-3 border-t border-slate-100 space-y-2 text-[11px] text-slate-500">
+              <div className="flex items-center gap-2">
+                <Lock className="h-3.5 w-3.5 text-slate-400" />
+                <span>Secure Razorpay Escrow Payment</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <RotateCcw className="h-3.5 w-3.5 text-slate-400" />
+                <span>{product.return_policy || "7-Day Eligible Return Policy"}</span>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>

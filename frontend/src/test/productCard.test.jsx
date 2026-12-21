@@ -25,9 +25,9 @@ describe("ProductCard", () => {
 
     expect(screen.getByText("iPhone 14 128GB")).toBeInTheDocument();
     expect(screen.getByText("₹42,000")).toBeInTheDocument();
-    expect(screen.getByText("40% off")).toBeInTheDocument();
+    expect(screen.getByText(/40% off/i)).toBeInTheDocument();
     expect(screen.getByText(/Grade A · Excellent/i)).toBeInTheDocument();
-    expect(screen.getByText("Inspected")).toBeInTheDocument();
+    expect(screen.getByText(/ReCommerce Inspected/i)).toBeInTheDocument();
     expect(screen.getByText("Store")).toBeInTheDocument();
   });
 });
